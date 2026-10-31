@@ -1,6 +1,6 @@
-variable "rg-name" {
-  type  = string
-}
-variable "rg-location" {
-  type = string
+variable "resource_group" {
+  type = map(object({
+    "rg-name" = string
+    "rg-location" = string
+  }))
 }
