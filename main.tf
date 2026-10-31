@@ -1,4 +1,5 @@
 resource "azurerm_resource_group" "shubham-rg" {
-  name = var.rg-name
-  location = var.rg-location
+  for_each = var.resource_group
+  name = var.resource_group[each.key].rg-name
+  location = var.resource_group[each.key].rg-location
 }
