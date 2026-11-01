@@ -1,0 +1,29 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+
+stages:
+- stage: Build
+  displayName: Build Stage
+  jobs:
+    - job: Build
+      displayName: Build Job
+      pool:
+        name: shubham-classic-pipeline-agent-pool
+      steps:
+      ## Publish Artifacts pipeline code in addition to Build and Push
+      - bash: echo Contents in System Default Working Directoryl ls -R $(System.DefaultWorkingDirectory)
+      - bash: echo Before copying Contents in Build Artifact Directory; ls -R $(Build.ArtifactStagingDirectory)
+      # Task-2: Copy files (Copy files from a source folder to target folder)
+      # Source Directory: $(System.DefaultWorkingDirectory)
+      # Target Directory: $(Build.ArtifactStagingDirectory)
+      - task: CopyFiles@2
+        inputs:
+          SourceFolder: '$(System.DefaultWorkingDirectory)'
+          Contents: '**'
+          TargetFolder: '$(Build.ArtifactStagingDirectory)'
+          OverWrite: true
