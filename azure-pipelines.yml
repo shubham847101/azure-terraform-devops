@@ -17,8 +17,14 @@ stages:
         name: shubham-classic-pipeline-agent-pool
       steps:
       ## Publish Artifacts pipeline code in addition to Build and Push
-      - bash: echo Contents in System Default Working Directoryl ls -R $(System.DefaultWorkingDirectory)
-      - bash: echo Before copying Contents in Build Artifact Directory; ls -R $(Build.ArtifactStagingDirectory)
+      - powershell: |
+          Write-Host "--- Contents in System Default Working Directory ---"
+          Get-ChildItem -Path $(System.DefaultWorkingDirectory) -Recurse
+        displayName: 'Debug: Check Source Files'
+      - powershell: |
+          Write-Host "--- Before copying Contents in Build Artifact Directory ---"
+          Get-ChildItem -Path $(Build.ArtifactStagingDirectory) -Recurse
+        displayName: 'Debug: Check Target Before Copy'
       # Task-2: Copy files (Copy files from a source folder to target folder)
       # Source Directory: $(System.DefaultWorkingDirectory)
       # Target Directory: $(Build.ArtifactStagingDirectory)
@@ -30,7 +36,10 @@ stages:
           OverWrite: true
         
         # List files from Build Artifact Staging Directory - After Copy
-      - bash: echo After copying to Build Artifact Directory; ls -R $(Build.ArtifactStagingDirectory)
+      - powershell: |
+          Write-Host "--- After copying to Build Artifact Directory ---"
+          Get-ChildItem -Path $(Build.ArtifactStagingDirectory) -Recurse
+        displayName: 'Debug: Check Target After Copy'
         # Task-3: Publish build artifacts (Publish build to Azure pipelines)
       - task: PublishBuildArtifacts@1
         inputs:
