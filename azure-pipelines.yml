@@ -21,6 +21,7 @@ stages:
           Write-Host "--- Contents in System Default Working Directory ---"
           Get-ChildItem -Path $(System.DefaultWorkingDirectory) -Recurse
         displayName: 'Debug: Check Source Files'
+        
       - powershell: |
           Write-Host "--- Before copying Contents in Build Artifact Directory ---"
           Get-ChildItem -Path $(Build.ArtifactStagingDirectory) -Recurse
