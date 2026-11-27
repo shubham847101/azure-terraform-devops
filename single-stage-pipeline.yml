@@ -21,7 +21,7 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo "Terraform Init........"
-    terraform init \
+    terraform init -input=false\
      -backend-config="storage_account_name=shubhamterraformstorage"
      -backend-config="container_name=terraformstate"
      -backend-config="key=terraform.tfstate"
