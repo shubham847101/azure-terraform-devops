@@ -1,0 +1,21 @@
+steps:
+ - bash: |
+          curl -sSLO https://github.com/terraform-linters/tflint/releases/latest/download/tflint_linux_amd64.zip
+          curl -sSLO https://github.com/terraform-linters/tflint/releases/latest/download/checksums.txt
+          sha256sum --ignore-missing -c checksums.txt
+          sudo apt install unzip -y
+          unzip tflint_linux_amd64.zip
+          sudo install -c -v tflint /usr/local/bin/
+          rm -f tflint_linux_amd64.zip checksums.txt tflint
+          tflint --version
+ - bash: |
+           https://github.com/aquasecurity/tfsec/releases/latest/download/tfsec-linux-amd64
+           chmod +x tfsec-linux-amd64
+           sudo mv tfsec-linux-amd64 /usr/local/bin/tfsec
+   displayName: Install TFSEC
+
+ - bash: |
+           tar -xzf infracost-linux-amd64.tar.gz
+           mkdir -p ~/.local/bin
+           sudo mv infracost ~/.local/bin/infracost
+   displayName: Install Infracost

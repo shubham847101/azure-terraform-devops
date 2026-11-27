@@ -1,0 +1,50 @@
+parameters:
+ - name: environmentName
+   type: string
+ 
+ - name: serviceConnection
+   type: string
+
+ - name: artifactName
+   type: string
+
+jobs:
+ deployment: TerraformApply
+ displayName: Terraform Apply
+ environment: ${{ parameters.environmentName }}
+ strategy:
+  runOnce:
+   deploy:
+    steps:
+     - checkout: self
+     
+     - task: TerraformInstaller@1
+       displayName: Install Terraform
+       inputs:
+        terraformVersion: latest
+     
+     - task: DownloadPipelineArtifact@2
+       displayName: Download Approved Plan
+       inputs:
+        artifact: $ {{ parameters.artifactName }}
+        path: $(pipeline.workspace)
+
+     - task: AzureCLI@2
+       displayName: Terraform Init
+       inputs:
+        azureSubscription: ${{ parameters.serviceConnection }}
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+         cd $(terraformDirectory)
+         terraform init \
+          -backend-config = "storage_account_name=$(tfstateStorageAccount)" \
+          -backend-config = "container_name=$(tfstateContainer)" \
+          -backend-config = "key=$(tfStateKey)" \
+          -backend-config = "resource_group_name=$(tfStateResourceGroup)"
+         - bash:|
+            cp $(pipeline.workspace) \
+               $(terraformDirectory)/tfplan
+            cd $(terraformDirectory)
+            terraform apply -auto-approve tfplan
+            displayName: 'Terraform Apply'

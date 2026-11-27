@@ -1,0 +1,13 @@
+jobs:
+ - job: Terratest
+   displayName: Post Deployment Validation
+   steps:
+    - task: GoTool@0
+      inputs:
+        version: '1.22'
+    - bash: |
+         cd tests/terratest
+         go test \
+         -v \
+         - timeout 30m
+         displayName: Run Terratest
