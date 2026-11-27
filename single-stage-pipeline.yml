@@ -1,0 +1,78 @@
+trigger:
+ - main
+
+pool:
+ vmImage: 'ubuntu-latest'
+
+variables:
+ terraformDirectory: 'terraform'
+
+steps:
+- task: TerraformInstaller@1
+  displayName: 'Install Terraform'
+  inputs:
+   terraformVersion: latest
+
+- task: azureCLI@2
+  displayName: 'Terraform Init'
+  inputs:
+   azureSubscription: 'shubham-app'
+   scriptType: 'bash'
+   scriptLocation: 'inlineScript'
+   inlineScript: |
+    echo "Terraform Init........"
+    cd $(terraformDirectory)
+    terraform init \
+     -backend-config="storage_account_name=shubhamterraformstorage"
+     -backend-config="container_name=terraformstate"
+     -backend-config="key=terraform.tfstate"
+     -backend-config="resource_group_name=shubham-rg"
+    echo "Terraform Init Completed........"
+
+- task: azureCLI@2
+  displayName: 'Terraform Format'
+  inputs:
+   azureSubscription: 'shubham-app'
+   scriptType: 'bash'
+   scriptLocation: 'inlineScript'
+   inlineScript: |
+    echo "Terraform Format........"
+    cd $(terraformDirectory)
+    terraform fmt - recursive
+    echo "Terraform Format Completed........."
+
+- task: azureCLI@2
+  displayName: 'Terraform Validate'
+  inputs:
+   azureSubscription: 'shubham-app'
+   scriptType: 'bash'
+   scriptLocation: 'inlineScript'
+   inlineScript: |
+    echo "Terradform Validate........."
+    cd $(terraformDirectory)
+    terraform validate
+    echo "Terraform Validate Completed........."
+
+- task: azureCLI@2
+  displayName: 'Terraform Plan'
+  inputs:
+   azureSubscription: 'shubham-app'
+   scriptType: 'bash'
+   scriptLocation: 'inlineScript'
+   inlineScript: |
+    echo: "Terraform Plan............"
+    cd $(terraformDirectory)
+    terraform plan -var-file="./environment/dev.tfvars"
+    echo "Terraform Plan Completed........"
+
+- task: azureCLI@2
+  displayName: 'Terraform Apply'
+  inputs:
+   azureSubscription: 'shubham-app'
+   scriptType: 'bash'
+   scriptLocation: 'inlineScript'
+   inlineScript: |
+    echo "Terraform Apply........"
+    cd $(terraformDirectory)
+    terraform apply -var-file="./environment/dev.tfvars" -auto-approve
+    echo "Terraform Apply Completed........"

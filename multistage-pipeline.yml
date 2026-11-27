@@ -1,0 +1,115 @@
+trigger:
+ branches:
+  include:
+   - DevBranch
+   - UATBranch
+   - PRDBranch
+
+pr:
+ branches:
+  include:
+   - DevBranch
+   - UATBranch
+   - PRDBranch
+
+pool:
+ vmImage: 'ubuntu-latest'
+
+variables:
+ terraformDirectory : terraform
+
+stages:
+ ## DEV Stage
+ - stage: Dev_PLAN
+   displayName: 'DEV | PLAN'
+   condition: and(ne(variables['build.sourceBranch'], 'refs/heads/UATBranch'), ne(variables['build.sourceBranch'], 'refs/heads/PRDBranch'))
+   variables:
+    - group: Dev-TF
+   jobs:
+    - template: templates/terraform-plan.yml
+      parameters:
+      environmentName: Dev
+      serviceConnection: Udemy-Demo-SC
+      artifactName: dev-tfplan  
+    
+ - stage: DEV_APPLY
+   displayName: 'DEV | APLLY'
+   condition: succeeded('DEV_PLAN')
+   variables:
+    - group: Dev-TF
+   jobs:
+    - template: templates/terraform-apply.yml
+      parameters:
+       environmentName: Dev
+       environmentApproval: Dev-TF
+       serviceConnection: Udemy-Demo-SC
+       artifactName: dev-tfplan
+ 
+ - stage: DEV_TEST
+   dependsOn: DEV_APPLY
+ - stage: UAT_APPLY
+   displayName: 'UAT | APPLY'
+   condition: succeeded('UAT_PLAN')
+   jobs:
+    - template: templates/terratest.yml
+ 
+ ## UAT 
+ - stage: UAT_PLAN
+   displayName: 'UAT | PLAN'
+   condition: eq(variables['build.sourceBranch'], 'refs/heads/UATBranch')
+   variables:
+    - group: UAT-TF
+   jobs:
+    - template: templates/terraform-plan.yml
+      parameters:
+       environmentName: uat
+       serviceConnection: Udemy-Demo-SC
+       artifactName: uat-tfplan
+ 
+ - stage: UAT_APPLY
+   displayName: 'UAT | APPLY'
+   condition: succeeded('UAT_PLAN')
+   variables:
+    - group: UAT-TF
+   jobs:
+    - template: templates/terraform-apply.yml
+      parameters:
+       environmentName: uat
+       environmentApproval: UAT-TF
+       serviceConnection: Udemy-Demo-SC
+       artifactName: uat-tfplan
+  
+ - stage: UAT_TEST
+   dependsOn: UAT_APPLY
+   jobs:
+    - template: templates/terratest.yml
+
+ - stage: PRD_PLAN
+   displayName: 'PRD | PLAN'
+   condition: eq(variables['build.sourceBranch'], 'refs/heads/PRDBranch')
+   variables:
+    - group: PRD-TF
+   jobs:
+    - template: tenplates/terraform-plan.yml
+      parameters:
+       environmentName: prd
+       serviceConnection: Udemy-Demo-SC
+       artifactName: prd-plan
+ 
+ - stage: PRD_APPLY
+   displayName: 'PRD | APPLY'
+   condition: succeeded('PRD_PLAN')
+   variables:
+    - group: PRD-TF
+   jobs:
+    - template: templates/terraform-apply.yml
+      parameters:
+       environmentName: PRD-TF
+       serviceConnection: Udemy-Demo-SC
+       artifactName: prd-tfplan
+  
+ - stage: PRD_TEST
+   dependsOn: PRD_APPLY
+   jobs:
+    - template: templates/terratest.yml
+    

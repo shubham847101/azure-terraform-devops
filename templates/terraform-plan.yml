@@ -1,0 +1,73 @@
+parameters:
+ - name: environmentName
+   type: string
+
+ - name: serviceConnection
+   type: string
+
+ - name: artifactName
+   type: string
+
+jobs:
+ - job: TerraformPlan
+   displayName: 'Terraform Plan'
+   steps:
+    - checkout: self
+    - task: TerraformInstaller@1
+      displayName: Install Terraform
+      inputs:
+       terraformVersion: 'latest'
+    - template: install-tools.yml
+    - task: AzureCLI@2
+      displayName: Terraform Init
+      inputs:
+       azureSubscription: ${{ parameters.serviceConnection }}
+       scriptType: bash
+       scriptLocation: inlineScript
+       inlineScript: |
+        cd $(terraformDirectory)
+        terraform init \
+         -backend-config = "storage_account_name=$(tfstateStorageAccount)" \
+         -backend-config = "container_name=$(tfstateContainer)" \
+         -backend-config = "key=$(tfStateKey)"
+         -backend-config = "resource_group_name=$(tfStateResourceGroup)"
+      
+        - bash: |
+           cd $(terraformDirectory)
+           terraform  fmt -check -recursive
+           displayName: 'Terraform Format Validation'
+        
+        - bash: |
+           cd $(terraformDirectory)
+           tflint
+           displayName: 'TFlint scan'
+
+        - bash: |
+           cd $(terraformDirectory)
+           terraform validate
+           displayName: 'Terraform Validate'
+        
+        - bash: |
+           cd $(terraformDirectory)
+           tfsec
+           displayName: 'TFSec scan'
+        
+        - bash: |
+           cd $(terraformDirectory)
+           terraform plan
+           -var-file = "./environments/${{ parameters.environmentName }}.tfvars" \
+           -out = tfplan
+           displayName: 'Terraform Plan'
+        
+        - bash: |
+           cd $(terraformDirectory)
+           infracost breakdown \
+           --path = tfplan \
+           --format = table
+           displayName: 'Infracost Breakdown'
+    
+    - task: PublishPilelineArtifact@1
+      displayName: Publish Terraform Plan
+      inputs:
+       targetPath: '$(terraformDirectory)/tfplan'
+       artifact: '{{ parameters.artifactName }}'
