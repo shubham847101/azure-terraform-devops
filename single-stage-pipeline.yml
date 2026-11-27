@@ -4,8 +4,8 @@ trigger:
 pool:
  vmImage: 'ubuntu-latest'
 
-variables:
- terraformDirectory: 'terraform'
+# variables:
+#  terraformDirectory: 'terraform'
 
 steps:
 - task: TerraformInstaller@1
@@ -21,7 +21,6 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo "Terraform Init........"
-    cd $(terraformDirectory)
     terraform init \
      -backend-config="storage_account_name=shubhamterraformstorage"
      -backend-config="container_name=terraformstate"
@@ -37,7 +36,6 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo "Terraform Format........"
-    cd $(terraformDirectory)
     terraform fmt - recursive
     echo "Terraform Format Completed........."
 
@@ -49,7 +47,6 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo "Terradform Validate........."
-    cd $(terraformDirectory)
     terraform validate
     echo "Terraform Validate Completed........."
 
@@ -61,7 +58,6 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo: "Terraform Plan............"
-    cd $(terraformDirectory)
     terraform plan -var-file="./environment/dev.tfvars"
     echo "Terraform Plan Completed........"
 
@@ -73,6 +69,5 @@ steps:
    scriptLocation: 'inlineScript'
    inlineScript: |
     echo "Terraform Apply........"
-    cd $(terraformDirectory)
     terraform apply -var-file="./environment/dev.tfvars" -auto-approve
     echo "Terraform Apply Completed........"
